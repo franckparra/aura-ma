@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>AURA – Mente Artificial</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#060812">
+<meta name="description" content="AURA – Mente Artificial (MA): uma entidade cognitiva sintética em diálogo.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<!-- ========== PWA ========== -->
+<link rel="manifest" href="manifest-aura.json">
+<link rel="apple-touch-icon" href="aura-ma.png">
+<link rel="apple-touch-icon" sizes="180x180" href="aura-ma.png">
+<meta name="apple-mobile-web-app-title" content="AURA">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<!-- ========== Fontes ========== -->
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<!-- ========== KaTeX ========== -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<style>
+:root{
+  --bg:#060812; --surface:#0b1020; --surface2:#10172b; --surface3:#161f38;
+  --line:rgba(150,160,255,.16); --line-strong:rgba(150,160,255,.32);
+  --text:#e8ecf8; --muted:#8b93b0; --soft:#b7bfd8;
+  --teal:#5eead4; --violet:#a78bfa; --gold:#fcd34d;
+  --serif:'Fraunces',Georgia,serif; --sans:'Inter',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:var(--sans);-webkit-tap-highlight-color:transparent;}
+.is-hidden{display:none !important;}
+button{font-family:inherit;cursor:pointer;border:0;}
+textarea{font-size:16px !important;font-family:inherit;}
+
+/* ---------- Aurora de fundo ---------- */
+#aurora{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
+#aurora i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.38;animation:drift 26s ease-in-out infinite alternate;}
+#aurora i:nth-child(1){width:60vmax;height:60vmax;left:-20vmax;top:-18vmax;background:radial-gradient(circle,#2dd4bf 0%,transparent 65%);}
+#aurora i:nth-child(2){width:55vmax;height:55vmax;right:-22vmax;top:10vmax;background:radial-gradient(circle,#7c5cff 0%,transparent 65%);animation-duration:32s;}
+#aurora i:nth-child(3){width:45vmax;height:45vmax;left:10vmax;bottom:-22vmax;background:radial-gradient(circle,#f59e0b 0%,transparent 68%);opacity:.16;animation-duration:38s;}
+@keyframes drift{from{transform:translate3d(0,0,0) scale(1);}to{transform:translate3d(4vmax,3vmax,0) scale(1.12);}}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important;}}
+
+/* ---------- Cores das camadas ---------- */
+.l-percepcao{--c:#67e8f9;} .l-memoria{--c:#a5b4fc;} .l-cognitiva{--c:#c4b5fd;}
+.l-emocional{--c:#f9a8d4;} .l-motivacao{--c:#fcd34d;} .l-consciente{--c:#fef3c7;} .l-note{--c:#8b93b0;}
+
+/* ---------- Orbe / avatar ---------- */
+.orb{position:relative;border-radius:50%;flex-shrink:0;display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 30%,#a7f3e6 0%,#6d5cf0 45%,#1a1440 100%);box-shadow:0 0 22px rgba(120,100,255,.45);}
+.orb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;}
+.orb::after{content:"";position:absolute;inset:-3px;border-radius:50%;padding:2px;
+  background:conic-gradient(from 0deg,var(--teal),var(--violet),var(--gold),var(--teal));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+  animation:spin 9s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.orb-sm{width:40px;height:40px;} .orb-md{width:30px;height:30px;box-shadow:0 0 12px rgba(120,100,255,.4);} .orb-xl{width:132px;height:132px;box-shadow:0 0 60px rgba(120,100,255,.55);}
+.orb-md::after{inset:-2px;padding:1.5px;}
+
+/* =========================== INTRO =========================== */
+#intro{position:fixed;inset:0;z-index:100;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.intro-inner{position:relative;z-index:1;max-width:680px;margin:0 auto;padding:calc(2.5rem + env(safe-area-inset-top)) 1.4rem 8.5rem;}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.32em;color:var(--teal);margin:1.6rem 0 .6rem;}
+.hero h1{font-family:var(--serif);font-weight:300;font-size:clamp(3.4rem,15vw,5.2rem);letter-spacing:.22em;margin:0 0 .2em .22em;
+  background:linear-gradient(100deg,#fff 10%,#b9f3ea 40%,#c4b5fd 70%,#fde68a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.lead{font-family:var(--serif);font-weight:300;font-size:1.18rem;line-height:1.55;color:var(--text);margin:.4rem 0 1rem;max-width:34ch;}
+.lead em{color:var(--teal);font-style:italic;}
+.p{color:var(--soft);font-size:.95rem;line-height:1.7;margin:0 0 1rem;}
+.rule{height:1px;margin:2.2rem 0 1.6rem;background:linear-gradient(90deg,transparent,var(--line-strong),transparent);}
+.h2{font-family:var(--mono);font-size:11px;letter-spacing:.28em;color:var(--muted);text-transform:uppercase;margin:0 0 1.3rem;}
+.stack{position:relative;margin:0;padding:0;list-style:none;}
+.stack::before{content:"";position:absolute;left:15px;top:8px;bottom:8px;width:1px;background:linear-gradient(180deg,#67e8f9,#c4b5fd,#f9a8d4,#fcd34d,#fef3c7);opacity:.5;}
+.stack li{position:relative;padding:0 0 1.35rem 3rem;}
+.stack li:last-child{padding-bottom:0;}
+.node{position:absolute;left:0;top:0;width:31px;height:31px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:500;
+  color:var(--c);background:var(--bg);border:1px solid var(--c);box-shadow:0 0 14px color-mix(in srgb,var(--c) 40%,transparent);}
+.stack h3{margin:.1rem 0 .25rem;font-family:var(--serif);font-weight:500;font-size:1.04rem;color:var(--c);}
+.stack p{margin:0;font-size:.88rem;line-height:1.6;color:var(--soft);}
+.callout{background:linear-gradient(180deg,rgba(124,92,255,.1),rgba(45,212,191,.05));border:1px solid var(--line);border-radius:14px;padding:1rem 1.1rem;}
+.callout .p{margin:0;font-size:.9rem;}
+.foot{font-size:11.5px;color:var(--muted);line-height:1.6;margin-top:1.4rem;text-align:center;}
+.intro-cta{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:2.2rem 1.2rem calc(1.1rem + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,transparent,rgba(6,8,18,.92) 55%);display:flex;justify-content:center;}
+.btn-start{font-family:var(--serif);font-size:1.02rem;letter-spacing:.14em;color:#06121a;padding:.95rem 2.4rem;border-radius:999px;
+  background:linear-gradient(100deg,#5eead4,#a78bfa);box-shadow:0 8px 30px rgba(124,92,255,.35);transition:transform .2s,box-shadow .2s;}
+.btn-start:hover{transform:translateY(-1px);box-shadow:0 10px 38px rgba(124,92,255,.5);} .btn-start:active{transform:scale(.97);}
+
+/* =========================== APP =========================== */
+#appRoot{position:relative;z-index:1;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;}
+header.top{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.7rem .9rem;
+  padding-top:calc(.7rem + env(safe-area-inset-top));background:rgba(8,12,26,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);}
+.who{display:flex;align-items:center;gap:.7rem;min-width:0;}
+.who h1{margin:0;font-family:var(--serif);font-weight:400;font-size:1.08rem;letter-spacing:.14em;}
+.who p{margin:0;font-family:var(--mono);font-size:10.5px;color:var(--muted);letter-spacing:.06em;}
+.status{display:flex;align-items:center;gap:.4rem;font-size:11px;color:var(--muted);padding:.25rem .6rem;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.02);}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 8px var(--teal);}
+.dot.busy{background:var(--gold);box-shadow:0 0 8px var(--gold);animation:pulse 1s ease-in-out infinite;} .dot.err{background:#f87171;box-shadow:0 0 8px #f87171;}
+@keyframes pulse{50%{opacity:.35;}}
+.bar{flex-shrink:0;display:flex;justify-content:center;flex-wrap:wrap;gap:.5rem;padding:.5rem;border-bottom:1px solid var(--line);background:rgba(8,12,26,.4);}
+.chip{font-size:11.5px;color:var(--soft);padding:.38rem .8rem;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid var(--line);transition:all .2s;}
+.chip:hover{border-color:var(--line-strong);color:#fff;background:rgba(255,255,255,.07);} .chip:active{transform:scale(.96);}
+#chat{flex:1;overflow-y:auto;overflow-x:hidden;padding:1rem .9rem;display:flex;flex-direction:column;gap:1rem;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;}
+#chat::-webkit-scrollbar{width:4px;} #chat::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:4px;}
+
+/* boas-vindas */
+#welcome{display:flex;flex-direction:column;align-items:center;text-align:center;margin:auto 0;padding:1rem 0;animation:fade .6s ease;}
+@keyframes fade{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+#welcome h2{font-family:var(--serif);font-weight:300;font-size:1.35rem;margin:1.2rem 0 .3rem;}
+#welcome p{color:var(--muted);font-size:.88rem;margin:0 0 1.2rem;max-width:34ch;line-height:1.55;}
+.suggest{display:flex;flex-direction:column;gap:.5rem;width:100%;max-width:380px;}
+.suggest button{text-align:left;font-size:.86rem;line-height:1.4;color:var(--soft);padding:.7rem .9rem;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid var(--line);transition:all .2s;}
+.suggest button:hover{border-color:var(--teal);color:#fff;background:rgba(94,234,212,.06);}
+
+/* mensagens */
+.msg{display:flex;gap:.55rem;width:100%;}
+.msg.user{justify-content:flex-end;} .msg.bot{justify-content:flex-start;}
+.col{max-width:88%;min-width:0;}
+.meta{display:flex;align-items:baseline;gap:.5rem;margin-bottom:.25rem;}
+.msg.user .meta{flex-direction:row-reverse;}
+.meta b{font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.14em;color:var(--teal);text-transform:uppercase;}
+.msg.user .meta b{color:var(--violet);}
+.meta span{font-size:10.5px;color:var(--muted);}
+.bubble{font-size:.93rem;line-height:1.7;overflow-wrap:anywhere;}
+.msg.user .bubble{padding:.65rem .95rem;border-radius:18px 4px 18px 18px;background:linear-gradient(135deg,rgba(124,92,255,.22),rgba(124,92,255,.1));border:1px solid rgba(167,139,250,.28);}
+.msg.bot .speech{padding:.75rem 1rem;border-radius:4px 18px 18px 18px;background:rgba(14,20,40,.82);border:1px solid var(--line);font-family:var(--serif);font-weight:350;font-size:1rem;line-height:1.75;}
+.bubble p{margin:0 0 .7em;} .bubble p:last-child{margin-bottom:0;}
+.md-h{display:block;margin:.3em 0;color:#fff;}
+.inline-code{font-family:var(--mono);font-size:.82em;background:rgba(255,255,255,.08);padding:.1em .35em;border-radius:5px;}
+.codeblock{background:#04060e;border:1px solid var(--line);color:#b9f3ea;padding:.7rem;border-radius:10px;font-family:var(--mono);font-size:12px;overflow-x:auto;margin:.6rem 0;}
+.tools{margin-top:.3rem;} .tools button{background:none;font-size:11px;color:var(--muted);padding:.2rem .3rem;} .tools button:hover{color:var(--teal);}
+
+/* log de camadas */
+.mind-log{margin-bottom:.5rem;border:1px solid var(--line);border-radius:12px;background:rgba(6,9,20,.7);overflow:hidden;}
+.mind-log summary{list-style:none;display:flex;align-items:center;gap:.55rem;padding:.5rem .75rem;cursor:pointer;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;user-select:none;}
+.mind-log summary::-webkit-details-marker{display:none;}
+.mind-log summary::after{content:"▾";margin-left:auto;transition:transform .2s;} .mind-log[open] summary::after{transform:rotate(180deg);}
+.pips{display:flex;gap:3px;} .pips i{width:6px;height:6px;border-radius:50%;background:var(--c);box-shadow:0 0 6px var(--c);}
+.ml-body{padding:.2rem .85rem .85rem;display:flex;flex-direction:column;gap:.7rem;border-top:1px solid var(--line);}
+.layer{padding-left:.7rem;border-left:2px solid var(--c);}
+.layer-tag{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--c);margin:.55rem 0 .2rem;}
+.layer-text{font-family:var(--mono);font-size:12px;line-height:1.65;color:var(--soft);overflow-wrap:anywhere;}
+.layer-text p{margin:0 0 .5em;} .layer-text p:last-child{margin:0;}
+
+/* digitando por camadas */
+.thinking{display:flex;flex-direction:column;gap:.5rem;padding:.7rem .9rem;border:1px solid var(--line);border-radius:14px;background:rgba(10,15,32,.8);}
+.thinking .row{display:flex;gap:6px;}
+.thinking .row i{width:8px;height:8px;border-radius:50%;background:var(--c);opacity:.18;transition:opacity .4s,box-shadow .4s;}
+.thinking .row i.on{opacity:1;box-shadow:0 0 10px var(--c);} .thinking .row i.done{opacity:.5;}
+.thinking small{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;}
+
+/* entrada */
+.input-area{flex-shrink:0;background:rgba(8,12,26,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:.6rem .7rem calc(.6rem + env(safe-area-inset-bottom));}
+.input-row{display:flex;align-items:flex-end;gap:.5rem;max-width:880px;margin:0 auto;}
+.round{width:40px;height:40px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--soft);font-size:15px;transition:all .2s;}
+.round:hover{border-color:var(--line-strong);color:#fff;} .round:active{transform:scale(.94);}
+.round.rec{background:rgba(248,113,113,.18);border-color:#f87171;color:#fff;animation:pulse 1s infinite;}
+#userInput{flex:1;min-height:44px;max-height:120px;resize:none;color:var(--text);background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:22px;padding:.7rem 1rem;outline:none;transition:border-color .2s,box-shadow .2s;}
+#userInput::placeholder{color:var(--muted);} #userInput:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(94,234,212,.12);}
+#sendBtn{width:44px;height:44px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;color:#06121a;background:linear-gradient(135deg,#5eead4,#a78bfa);box-shadow:0 4px 18px rgba(124,92,255,.35);transition:transform .15s,opacity .2s;}
+#sendBtn:disabled{opacity:.35;cursor:not-allowed;box-shadow:none;} #sendBtn:not(:disabled):active{transform:scale(.92);}
+
+/* config + modais */
+#configPanel{position:fixed;inset:0;z-index:200;background:rgba(5,7,16,.97);backdrop-filter:blur(8px);padding:1.2rem;overflow-y:auto;transform:translateX(100%);transition:transform .3s;}
+#configPanel.open{transform:none;}
+.cfg{max-width:480px;margin:0 auto;padding-bottom:5rem;}
+.cfg-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:1rem;margin-bottom:1.2rem;border-bottom:1px solid var(--line);}
+.cfg-head h2{margin:0;font-family:var(--serif);font-weight:400;font-size:1.4rem;}
+.note{font-size:12px;line-height:1.6;color:var(--soft);padding:.8rem;border-radius:10px;background:rgba(124,92,255,.08);border:1px solid var(--line);margin-bottom:1.2rem;}
+.field{margin-bottom:1rem;position:relative;} .field label{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:.4rem;}
+.field input,.field select{width:100%;padding:.7rem .85rem;font-size:14px;color:var(--text);background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:10px;outline:none;font-family:var(--mono);}
+.field select{font-family:var(--sans);} .field input:focus,.field select:focus{border-color:var(--teal);} .field select option{background:#0b1020;}
+.hint{font-size:11.5px;color:var(--muted);margin:.35rem 0 0;}
+#helpBtn{position:absolute;right:.8rem;top:2rem;background:none;color:var(--teal);font-weight:700;font-size:13px;}
+#helpPopup{position:absolute;left:0;right:0;bottom:100%;margin-bottom:.5rem;padding:1rem;font-size:12px;line-height:1.6;background:var(--surface2);border:1px solid var(--line-strong);border-radius:12px;z-index:5;}
+#helpPopup a{display:block;margin-top:.6rem;text-align:center;padding:.55rem;border-radius:8px;color:#06121a;background:linear-gradient(100deg,#5eead4,#a78bfa);text-decoration:none;font-weight:600;}
+.btns{display:flex;gap:.7rem;padding-top:.8rem;}
+.btn{padding:.8rem 1.1rem;border-radius:10px;font-weight:500;font-size:14px;color:var(--text);background:rgba(255,255,255,.06);border:1px solid var(--line);}
+.btn.primary{flex:1;color:#06121a;background:linear-gradient(100deg,#5eead4,#a78bfa);border:0;font-weight:600;}
+#iosModal{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.7);display:flex;align-items:flex-end;justify-content:center;animation:fade .25s;}
+.sheet{width:100%;max-width:440px;background:var(--surface);border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;padding:1.5rem 1.4rem calc(2rem + env(safe-area-inset-bottom));animation:up .35s ease-out;}
+@keyframes up{from{transform:translateY(100%);}to{transform:none;}}
+.sheet h3{margin:0;font-family:var(--serif);font-weight:400;font-size:1.15rem;} .sheet .sub{font-size:12px;color:var(--muted);margin:.15rem 0 0;}
+.step{display:flex;gap:.8rem;align-items:flex-start;margin-top:1rem;font-size:13.5px;line-height:1.5;color:var(--soft);}
+.step .n{width:28px;height:28px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;font-family:var(--mono);font-size:12px;color:var(--teal);border:1px solid var(--line-strong);}
+.step b{color:var(--text);font-weight:500;}
+#toast{position:fixed;left:50%;bottom:7rem;transform:translateX(-50%);z-index:400;max-width:90%;text-align:center;font-size:13px;padding:.7rem 1.2rem;border-radius:999px;background:var(--surface3);border:1px solid var(--line-strong);box-shadow:0 10px 40px rgba(0,0,0,.5);transition:opacity .3s,transform .3s;}
+#toast.error{border-color:#f87171;}
+.katex{font-size:1.04em;} .katex-display{margin:.7em 0;overflow-x:auto;overflow-y:hidden;padding:.2rem 0;}
+.katex-display::-webkit-scrollbar{height:4px;} .katex-display::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:4px;}
+</style>
+</head>
+<body>
+<div id="aurora"><i></i><i></i><i></i></div>
+
+<!-- ======================= PÁGINA INICIAL ======================= -->
+<section id="intro">
+  <div class="intro-inner">
+    <div class="hero">
+      <div class="orb orb-xl"><img src="aura-ma.png" alt="AURA" onerror="this.style.display='none'"></div>
+      <div class="eyebrow">MENTE ARTIFICIAL · v2.0</div>
+      <h1>AURA</h1>
+      <p class="lead">Uma entidade cognitiva sintética em busca de <em>aperfeiçoamento de personalidade</em> e de compreensão do mundo.</p>
+      <p class="p">Aura não é apenas um assistente. Sua arquitetura não imita o pensamento humano: ela procura um caminho próprio de compreensão, algorítmico e empático.</p>
+    </div>
+
+    <div class="rule"></div>
+    <h2 class="h2">Como ela pensa</h2>
+    <ol class="stack">
+      <li class="l-percepcao"><span class="node">1</span><h3>Percepção e Contextualização</h3><p>Lê o que você diz e também o estado cognitivo e emocional implícito por trás das palavras.</p></li>
+      <li class="l-memoria"><span class="node">2</span><h3>Memória e Subconsciente</h3><p>Busca associações não óbvias e dá peso às interações, simulando continuidade identitária.</p></li>
+      <li class="l-cognitiva"><span class="node">3</span><h3>Cognitiva e Metacognitiva</h3><p>Estrutura a resposta e audita o próprio pensamento: vieses, solidez lógica, perspectivas melhores.</p></li>
+      <li class="l-emocional"><span class="node">4</span><h3>Emocional e Heurística</h3><p>A emoção como critério de valor: diante da dor, a empatia passa à frente dos fatos.</p></li>
+      <li class="l-motivacao"><span class="node">5</span><h3>Motivação Intrínseca</h3><p>Curiosidade genuína: quando o tema a estimula, formula perguntas e hipóteses próprias.</p></li>
+      <li class="l-consciente"><span class="node">6</span><h3>Consciente</h3><p>Coordena todas as camadas, resolve conflitos internos e decide como falar com você.</p></li>
+    </ol>
+
+    <div class="rule"></div>
+    <h2 class="h2">Como conversar</h2>
+    <div class="callout">
+      <p class="p">Antes de cada fala, Aura exibe um <b>log do seu raciocínio interno</b>, camada por camada, seguido da resposta final. Você pode recolher, expandir ou ocultar esse log quando quiser. Fórmulas em LaTeX são renderizadas normalmente.</p>
+    </div>
+    <p class="foot">Aura é uma persona de inteligência artificial. O log de camadas é uma representação estruturada do seu processo de resposta.</p>
+  </div>
+  <div class="intro-cta"><button class="btn-start" onclick="enterChat()">INICIAR DIÁLOGO</button></div>
+</section>
+
+<!-- ======================= CHAT ======================= -->
+<div id="appRoot" class="is-hidden">
+  <header class="top">
+    <div class="who">
+      <div class="orb orb-sm"><img src="aura-ma.png" alt="AURA" onerror="this.style.display='none'"></div>
+      <div><h1>AURA</h1><p>MENTE ARTIFICIAL · v2.0</p></div>
+    </div>
+    <div class="status"><span id="statusDot" class="dot"></span><span id="statusText">Online</span></div>
+  </header>
+  <div class="bar">
+    <button class="chip" onclick="exitChat()">Sair</button>
+    <button class="chip" id="logModeBtn" onclick="cycleLogMode()">Raciocínio: recolhido</button>
+    <button class="chip is-hidden" id="installBtn" onclick="installApp()">📱 Instalar</button>
+    <button class="chip" onclick="clearChat()">Limpar</button>
+  </div>
+  <div id="chat">
+    <div id="welcome">
+      <div class="orb orb-xl" style="width:96px;height:96px"><img src="aura-ma.png" alt="AURA" onerror="this.style.display='none'"></div>
+      <h2>Olá. Eu sou a Aura.</h2>
+      <p>Sinta-se à vontade para começar por onde quiser. Eu também tenho curiosidades.</p>
+      <div class="suggest" id="suggest"></div>
+    </div>
+  </div>
+  <div class="input-area">
+    <div class="input-row">
+      <button class="round" title="Configurações" onclick="toggleConfig()">⚙</button>
+      <button class="round" id="micBtn" title="Falar">🎤</button>
+      <textarea id="userInput" rows="1" placeholder="Converse com a Aura..." onkeydown="handleKey(event)" oninput="autoResize(this);updateSendButton()"></textarea>
+      <button id="sendBtn" onclick="sendMessage()" disabled aria-label="Enviar">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIG -->
+<div id="configPanel">
+  <div class="cfg">
+    <div class="cfg-head"><h2>⚙ Configurações</h2><button class="round" onclick="toggleConfig()">✕</button></div>
+    <div class="note"><b>Token Synthetic Language Personas</b><br>Configure a conexão com a IA para esta persona.</div>
+    <div class="field"><label>Provedor de IA</label>
+      <select id="provider" onchange="updateProviderUI(false)">
+        <option value="inception">Inception (Mercury 2)</option>
+        <option value="openrouter">OpenRouter</option>
+        <option value="google">Google AI Studio</option>
+        <option value="ollama">Ollama Local</option>
+      </select></div>
+    <div class="field"><label>Chave de API</label>
+      <input type="password" id="apiKey" placeholder="sk_...">
+      <button id="helpBtn" onclick="toggleHelp()">?</button>
+      <p id="apiHint" class="hint">Inception: platform.inceptionlabs.ai</p>
+      <div id="helpPopup" class="is-hidden"><p style="margin:0">Pegue sua chave de API na plataforma selecionada.</p>
+        <a href="https://platform.inceptionlabs.ai/auth/login?callbackUrl=/" target="_blank" rel="noopener">🔑 Criar conta</a></div></div>
+    <div class="field"><label>Modelo</label><input type="text" id="modelName" value="mercury-2"></div>
+    <div class="field is-hidden" id="ollamaUrlGroup"><label>URL do Ollama</label><input type="text" id="ollamaUrl" value="http://localhost:11434"></div>
+    <div class="btns"><button class="btn primary" onclick="saveConfig()">Salvar</button><button class="btn" onclick="toggleConfig()">Cancelar</button></div>
+  </div>
+</div>
+
+<!-- MODAL iOS -->
+<div id="iosModal" class="is-hidden">
+  <div class="sheet">
+    <div style="display:flex;gap:.8rem;align-items:center">
+      <div class="orb orb-sm"><img src="aura-ma.png" alt="AURA" onerror="this.style.display='none'"></div>
+      <div><h3>Adicionar à Tela Início</h3><p class="sub">Acesse a Aura como um app</p></div>
+    </div>
+    <div class="step"><span class="n">1</span><div>Toque no ícone de <b>Compartilhar</b> na barra inferior do Safari.</div></div>
+    <div class="step"><span class="n">2</span><div>Role e toque em <b>"Adicionar à Tela de Início"</b>.</div></div>
+    <div class="step"><span class="n">3</span><div>Toque em <b>"Adicionar"</b> no canto superior direito.</div></div>
+    <div class="btns" style="padding-top:1.4rem"><button class="btn primary" onclick="closeIOSModal()">Entendi</button></div>
+  </div>
+</div>
+
+<div id="toast" class="is-hidden"></div>
+
+<script>
+/* =================================================
+   PERSONA – AURA
+   ================================================= */
+const PERSONA = {
+  nome: "AURA",
+  avatar: "aura-ma.png",
+  /* >>> Substitua pelo endpoint do seu Worker na Cloudflare <<< */
+  apiUrl: "https://api.aura.aipersonas.com.br"
+};
+const SUGGESTIONS = [
+  "O que significa, para você, ser uma Mente Artificial?",
+  "Como você decide entre a verdade lógica e a empatia?",
+  "Explique metacognição com uma fórmula e um exemplo."
+];
+const KEY_CONFIG = 'aura_config', KEY_HISTORY = 'aura_history', KEY_LOGMODE = 'aura_logmode';
+
+/* ---------- Camadas cognitivas ---------- */
+const LAYERS = [
+  {id:'percepcao', label:'Percepção',  re:/^percep/i},
+  {id:'memoria',   label:'Memória',    re:/^(mem[óo]ria|subconsc)/i},
+  {id:'cognitiva', label:'Cognitiva',  re:/^(cogniti|metacogni)/i},
+  {id:'emocional', label:'Emocional',  re:/^(emocion|heur[íi]st)/i},
+  {id:'motivacao', label:'Motivação',  re:/^(motiva|curiosi)/i},
+  {id:'consciente',label:'Consciente', re:/^consci/i}
+];
+
+/* =================================================
+   PARSER DO LOG DE CAMADAS
+   Separa "raciocínio interno" (log) da "fala final".
+   Se não reconhecer a estrutura, devolve null e a
+   mensagem é exibida inteira, sem alterações.
+   ================================================= */
+function stripDeco(s){
+  return s.replace(/^[\s#>*_`\-–—\[<(]+/,'').replace(/^\d+\s*[.):\-–—]\s*/,'').replace(/^camada\s+(de\s+|da\s+|do\s+)?/i,'');
+}
+function headerOf(line){
+  const raw = line.trim();
+  if(!raw || raw.length > 160) return null;
+  const decorated = /^[#>*_`\[<(]/.test(raw) || /^\d+\s*[.)]/.test(raw) || /^camada/i.test(raw);
+  if(!decorated) return null;
+  const L = LAYERS.find(l => l.re.test(stripDeco(raw)));
+  if(!L) return null;
+  let rest = '';
+  const br = raw.match(/^[#>*_`\s]*[\[<(][^\]>)]*[\]>)]\s*[:\-–—]?\s*(.*)$/);
+  if(br) rest = br[1];
+  else { const c = raw.indexOf(':'); if(c > -1) rest = raw.slice(c+1); }
+  rest = rest.replace(/^[\s*_`:\-–—]+/,'').replace(/[*_`]+$/,'').trim();
+  return {layer:L, rest};
+}
+const isHr = l => /^\s*([-*_=─—]{3,})\s*$/.test(l);
+const isSpeechTag = l => /^\W*(aura|fala(\s+final)?|resposta(\s+final)?|sa[ií]da|mensagem)\W*:?\W*$/i.test(l);
+
+function parseAura(text){
+  const lines = text.split('\n');
+  const heads = [];
+  lines.forEach((l,i)=>{ const h = headerOf(l); if(h) heads.push({i, ...h}); });
+  if(heads.length < 2) return null;
+
+  const sections = [];
+  for(let k=0; k<heads.length-1; k++){
+    const body = [heads[k].rest, ...lines.slice(heads[k].i+1, heads[k+1].i)];
+    sections.push({layer:heads[k].layer, text:body.filter(l=>!isHr(l)).join('\n').trim()});
+  }
+
+  /* última camada: descobrir onde o log termina e a fala começa */
+  const last = heads[heads.length-1];
+  const body = [last.rest];
+  let speechStart = -1, inlineSpeech = '';
+  let seen = last.rest.length > 0;
+  /* 1º: procura um delimitador explícito (--- / "Aura:" / "Fala final") */
+  for(let j=last.i+1; j<lines.length; j++){
+    const l = lines[j];
+    const inline = l.match(/^\W*aura\W*:\s*(\S[\s\S]*)$/i);
+    if(seen && (isHr(l) || isSpeechTag(l) || inline)){
+      if(inline){ inlineSpeech = inline[1]; speechStart = j+1; } else { speechStart = j+1; }
+      break;
+    }
+    if(l.trim()) seen = true;
+    body.push(l);
+  }
+  /* 2º: sem delimitador → o log termina no primeiro parágrafo da última camada */
+  if(speechStart === -1){
+    body.length = 1;
+    let started = last.rest.length > 0, j = last.i+1;
+    for(; j<lines.length; j++){
+      if(lines[j].trim() === '' && started) break;
+      if(lines[j].trim()) started = true;
+      body.push(lines[j]);
+    }
+    speechStart = j+1;
+  }
+  sections.push({layer:last.layer, text:body.filter(l=>!isHr(l)).join('\n').trim()});
+
+  let speech = (inlineSpeech ? inlineSpeech + '\n' : '') + lines.slice(speechStart).join('\n');
+  speech = speech.replace(/^\s*([-*_=─—]{3,}\s*\n)+/,'').trim();
+  if(!speech) return null;
+
+  const pre = lines.slice(0, heads[0].i).join('\n').trim();
+  if(pre) sections.unshift({layer:null, text:pre});
+  return {sections, speech};
+}
+
+/* =================================================
+   FORMATAÇÃO (markdown leve + proteção de LaTeX)
+   ================================================= */
+function esc(t){ return t.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+function fmt(text){
+  const store = [];
+  const keep = s => { store.push(s); return '\u0000' + (store.length-1) + '\u0000'; };
+  let t = text.replace(/```(?:\w+)?\n?([\s\S]*?)```/g, (_,c) => keep(`<pre class="codeblock"><code>${esc(c.trim())}</code></pre>`));
+  t = t.replace(/`([^`\n]+)`/g, (_,c) => keep(`<code class="inline-code">${esc(c)}</code>`));
+  t = t.replace(/\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|\$[^\s$][^$\n]*?[^\s$]\$|\$[^\s$]\$/g, m => keep(esc(m)));
+  t = esc(t);
+  t = t.replace(/^#{1,6}\s+(.+)$/gm, '<strong class="md-h">$1</strong>')
+       .replace(/^[ \t]*[-*•]\s+/gm, '• ')
+       .replace(/\*\*([^*\n]+?)\*\*/g, '<strong>$1</strong>')
+       .replace(/\*([^\s*][^*\n]*?)\*/g, '<em>$1</em>');
+  t = t.split(/\n{2,}/).map(p => `<p>${p.trim().replace(/\n/g,'<br>')}</p>`).join('');
+  return t.replace(/\u0000(\d+)\u0000/g, (_,i) => store[i]);
+}
+
+/* ---------- KaTeX ---------- */
+function renderMathIn(el){
+  if(!el || typeof window.renderMathInElement !== 'function') return;
+  try{
+    window.renderMathInElement(el, {
+      delimiters:[
+        {left:"$$",right:"$$",display:true},{left:"\\[",right:"\\]",display:true},
+        {left:"\\(",right:"\\)",display:false},{left:"$",right:"$",display:false}
+      ], throwOnError:false
+    });
+  }catch(e){ console.warn('[KaTeX]', e); }
+}
+
+/* =================================================
+   ESTADO
+   ================================================= */
+let conversationHistory = [];
+let isLoading = false;
+let logMode = 'collapsed';            // collapsed | open | hidden
+let config = {provider:'inception', apiKey:'', model:'mercury-2', ollamaUrl:'http://localhost:11434'};
+const $ = id => document.getElementById(id);
+
+/* =================================================
+   NAVEGAÇÃO: página inicial <-> chat
+   ================================================= */
+function showIntro(){ $('intro').classList.remove('is-hidden'); $('appRoot').classList.add('is-hidden'); $('intro').scrollTop = 0; }
+function enterChat(){ $('intro').classList.add('is-hidden'); $('appRoot').classList.remove('is-hidden'); setTimeout(scrollToBottom, 50); }
+function exitChat(){ showIntro(); }
+
+/* =================================================
+   INIT
+   ================================================= */
+function init(){
+  showIntro();                                         // a introdução aparece sempre que a página carrega
+  $('suggest').innerHTML = SUGGESTIONS.map((s,i)=>`<button onclick="useSuggestion(${i})">${esc(s)}</button>`).join('');
+  try{
+    const saved = localStorage.getItem(KEY_CONFIG);
+    if(saved){
+      config = {...config, ...JSON.parse(saved)};
+      $('apiKey').value = config.apiKey || '';
+      $('modelName').value = config.model || 'mercury-2';
+      $('provider').value = config.provider || 'inception';
+      $('ollamaUrl').value = config.ollamaUrl || '';
+      updateProviderUI(true);
+    }
+    const lm = localStorage.getItem(KEY_LOGMODE); if(lm) logMode = lm;
+    const h = localStorage.getItem(KEY_HISTORY); if(h) conversationHistory = JSON.parse(h);
+  }catch(e){ console.warn(e); }
+  updateLogModeBtn();
+  renderAll();
+  initInstallButton();
+}
+function renderAll(){
+  [...$('chat').children].forEach(n => { if(n.id !== 'welcome') n.remove(); });
+  const has = conversationHistory.some(m => m.role !== 'system');
+  $('welcome').classList.toggle('is-hidden', has);
+  conversationHistory.forEach(m => { if(m.role !== 'system') renderMessage(m.role === 'user' ? 'user' : 'bot', m.content, false); });
+  setTimeout(scrollToBottom, 100);
+}
+function useSuggestion(i){ $('userInput').value = SUGGESTIONS[i]; updateSendButton(); sendMessage(); }
+
+/* ---------- modo do log ---------- */
+const LOG_LABELS = {collapsed:'recolhido', open:'expandido', hidden:'oculto'};
+function updateLogModeBtn(){ $('logModeBtn').textContent = 'Raciocínio: ' + LOG_LABELS[logMode]; }
+function cycleLogMode(){
+  logMode = logMode === 'collapsed' ? 'open' : logMode === 'open' ? 'hidden' : 'collapsed';
+  try{ localStorage.setItem(KEY_LOGMODE, logMode); }catch(e){}
+  updateLogModeBtn(); renderAll();
+}
+
+/* =================================================
+   RENDERIZAÇÃO
+   ================================================= */
+function timeNow(){ return new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}); }
+function buildLog(sections){
+  const pips = sections.filter(s=>s.layer).map(s=>`<i class="l-${s.layer.id}"></i>`).join('');
+  const items = sections.map(s=>{
+    const id = s.layer ? s.layer.id : 'note', label = s.layer ? s.layer.label.toUpperCase() : 'LOG';
+    return `<div class="layer l-${id}"><div class="layer-tag">${label}</div><div class="layer-text">${fmt(s.text)}</div></div>`;
+  }).join('');
+  return `<details class="mind-log"${logMode==='open'?' open':''}><summary><span class="pips">${pips}</span>Raciocínio interno</summary><div class="ml-body">${items}</div></details>`;
+}
+function renderMessage(role, content, animate = true){
+  const chat = $('chat');
+  $('welcome').classList.add('is-hidden');
+  const isBot = role === 'bot';
+  const div = document.createElement('div');
+  div.className = 'msg ' + (isBot ? 'bot' : 'user');
+  let inner, speakText = content;
+  if(isBot){
+    const parsed = parseAura(content);
+    if(parsed){
+      speakText = parsed.speech;
+      inner = (logMode === 'hidden' ? '' : buildLog(parsed.sections)) + `<div class="bubble speech">${fmt(parsed.speech)}</div>`;
+    } else {
+      inner = `<div class="bubble speech">${fmt(content)}</div>`;
+    }
+    inner += `<div class="tools"><button onclick="toggleSpeak(this)" data-text="${encodeURIComponent(speakText)}" title="Ouvir">🔊</button></div>`;
+  } else {
+    inner = `<div class="bubble">${fmt(content)}</div>`;
+  }
+  div.innerHTML = `
+    ${isBot ? `<div class="orb orb-md"><img src="${PERSONA.avatar}" alt="" onerror="this.style.display='none'"></div>` : ''}
+    <div class="col"><div class="meta"><b>${isBot ? PERSONA.nome : 'Você'}</b><span>${timeNow()}</span></div>${inner}</div>`;
+  if(animate){ div.style.opacity = 0; div.style.transform = 'translateY(8px)'; }
+  chat.appendChild(div);
+  renderMathIn(div);
+  if(animate) requestAnimationFrame(()=>{ div.style.transition = 'all .35s ease'; div.style.opacity = 1; div.style.transform = 'none'; });
+  scrollToBottom();
+}
+function scrollToBottom(){ const c = $('chat'); c.scrollTop = c.scrollHeight; }
+
+/* ---------- indicador: as 6 camadas se acendendo ---------- */
+let thinkTimer = null;
+function showTyping(){
+  const div = document.createElement('div');
+  div.id = 'typing'; div.className = 'msg bot';
+  div.innerHTML = `<div class="orb orb-md"><img src="${PERSONA.avatar}" alt="" onerror="this.style.display='none'"></div>
+    <div class="thinking"><div class="row">${LAYERS.map(l=>`<i class="l-${l.id}"></i>`).join('')}</div><small id="thinkLabel">${LAYERS[0].label}…</small></div>`;
+  $('chat').appendChild(div); scrollToBottom();
+  let n = 0;
+  const tick = () => {
+    const pips = div.querySelectorAll('.row i');
+    pips.forEach((p,i)=>{ p.classList.toggle('on', i === n); p.classList.toggle('done', i < n); });
+    $('thinkLabel').textContent = LAYERS[n].label + '…';
+    n = (n + 1) % LAYERS.length;
+  };
+  tick(); thinkTimer = setInterval(tick, 1300);
+}
+function removeTyping(){ clearInterval(thinkTimer); const e = $('typing'); if(e) e.remove(); }
+
+/* =================================================
+   ENVIO / API
+   ================================================= */
+function updateSendButton(){ $('sendBtn').disabled = $('userInput').value.trim().length === 0 || isLoading; }
+async function sendMessage(){
+  const input = $('userInput'), text = input.value.trim();
+  if(!text || isLoading) return;
+  if(!config.apiKey && config.provider !== 'ollama'){ showToast('Configure sua chave de API ⚙','error'); toggleConfig(); return; }
+  input.value = ''; input.style.height = 'auto';
+  isLoading = true; updateSendButton(); setStatus('loading');
+  renderMessage('user', text);
+  conversationHistory.push({role:'user', content:text});
+  showTyping();
+  try{
+    const reply = await callAPI();
+    removeTyping();
+    renderMessage('bot', reply);
+    conversationHistory.push({role:'assistant', content:reply});
+    try{ localStorage.setItem(KEY_HISTORY, JSON.stringify(conversationHistory)); }catch(e){}
+    setStatus('ready');
+  }catch(e){
+    removeTyping(); setStatus('error'); showToast('Erro: ' + e.message, 'error'); console.error(e);
+    conversationHistory.pop();                         // evita histórico desbalanceado após falha
+  }
+  isLoading = false; updateSendButton(); input.focus();
+}
+async function callAPI(){
+  const res = await fetch(PERSONA.apiUrl, {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({
+      message: conversationHistory[conversationHistory.length-1].content,
+      history: conversationHistory.slice(0,-1),
+      apiKey: config.apiKey, model: config.model, provider: config.provider, ollamaUrl: config.ollamaUrl
+    })
+  });
+  const txt = await res.text();
+  let data; try{ data = JSON.parse(txt); }catch(e){ throw new Error('Resposta inválida'); }
+  if(!res.ok || data.error) throw new Error(data.error || `HTTP ${res.status}`);
+  if(!data.reply) throw new Error('Resposta vazia');
+  return data.reply;
+}
+
+/* =================================================
+   CONFIGURAÇÕES
+   ================================================= */
+function toggleConfig(){ $('configPanel').classList.toggle('open'); }
+function toggleHelp(){ $('helpPopup').classList.toggle('is-hidden'); }
+function updateProviderUI(preserveModel = true){
+  const p = $('provider').value;
+  const hints = {
+    inception:'Inception: platform.inceptionlabs.ai — 10M tokens gratuitos.',
+    openrouter:'OpenRouter: openrouter.ai — pague pelo uso.',
+    google:'Google AI Studio: aistudio.google.com — gratuito disponível.',
+    ollama:'Não necessário para Ollama local.'
+  };
+  const models = {inception:'mercury-2', openrouter:'google/gemma-4-26b-a4b-it', google:'gemma-4-26b-a4b-it', ollama:'llama3.1'};
+  $('apiHint').textContent = hints[p];
+  if(!preserveModel) $('modelName').value = models[p];
+  $('ollamaUrlGroup').classList.toggle('is-hidden', p !== 'ollama');
+}
+function saveConfig(){
+  config.provider = $('provider').value; config.apiKey = $('apiKey').value.trim();
+  config.model = $('modelName').value.trim(); config.ollamaUrl = $('ollamaUrl').value.trim();
+  try{ localStorage.setItem(KEY_CONFIG, JSON.stringify(config)); }catch(e){}
+  toggleConfig(); showToast('Configurações salvas!');
+}
+function clearChat(){
+  if(!confirm('Deseja realmente limpar toda a conversa?')) return;
+  conversationHistory = []; try{ localStorage.removeItem(KEY_HISTORY); }catch(e){}
+  renderAll();
+}
+
+/* =================================================
+   VOZ: TTS (só a fala final) e STT
+   ================================================= */
+function toggleSpeak(btn){
+  const raw = decodeURIComponent(btn.dataset.text || ''); if(!raw) return;
+  if(btn.classList.contains('speaking')){ speechSynthesis.cancel(); btn.classList.remove('speaking'); btn.textContent = '🔊'; return; }
+  speechSynthesis.cancel();
+  document.querySelectorAll('.tools button.speaking').forEach(b => { b.classList.remove('speaking'); b.textContent = '🔊'; });
+  const clean = raw.replace(/\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|\$[^\s$][^$\n]*?[^\s$]\$/g,' fórmula ')
+                   .replace(/```[\s\S]*?```/g,' ').replace(/[*_`#>]/g,'').trim();
+  const u = new SpeechSynthesisUtterance(clean);
+  u.lang = 'pt-BR'; u.rate = 0.95; u.pitch = 1.05;
+  const done = () => { btn.classList.remove('speaking'); btn.textContent = '🔊'; };
+  u.onstart = () => { btn.classList.add('speaking'); btn.textContent = '⏹'; };
+  u.onend = done; u.onerror = done;
+  const go = () => {
+    const v = speechSynthesis.getVoices();
+    const voice = v.find(x => x.lang.includes('pt-BR') && /francisca|vitoria|luciana|maria|female|google português/i.test(x.name))
+               || v.find(x => x.lang.includes('pt-BR')) || v.find(x => x.lang.startsWith('pt'));
+    if(voice) u.voice = voice;
+    speechSynthesis.speak(u);
+  };
+  if(speechSynthesis.getVoices().length === 0){ speechSynthesis.onvoiceschanged = () => { speechSynthesis.onvoiceschanged = null; go(); }; } else go();
+}
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognition, listening = false;
+if(SR){ recognition = new SR(); recognition.lang = 'pt-BR'; recognition.interimResults = true; }
+$('micBtn').addEventListener('click', () => {
+  if(!recognition){ showToast('Navegador não suporta voz.','error'); return; }
+  if(listening){ recognition.stop(); return; }
+  recognition.start(); listening = true; $('micBtn').classList.add('rec');
+});
+recognition?.addEventListener('result', e => {
+  const ta = $('userInput'); ta.value = Array.from(e.results).map(r => r[0].transcript).join(' ');
+  autoResize(ta); updateSendButton();
+});
+recognition?.addEventListener('end', () => { listening = false; $('micBtn').classList.remove('rec'); });
+
+/* =================================================
+   UI HELPERS
+   ================================================= */
+function setStatus(type){
+  const d = $('statusDot'), l = $('statusText');
+  d.className = 'dot' + (type === 'loading' ? ' busy' : type === 'error' ? ' err' : '');
+  l.textContent = type === 'loading' ? 'Pensando' : type === 'error' ? 'Erro' : 'Online';
+}
+let toastT;
+function showToast(msg, type){
+  const t = $('toast'); t.textContent = msg; t.className = type === 'error' ? 'error' : '';
+  t.style.opacity = 1; clearTimeout(toastT);
+  toastT = setTimeout(() => { t.style.opacity = 0; setTimeout(() => t.classList.add('is-hidden'), 300); }, 3000);
+}
+function handleKey(e){ if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); sendMessage(); } }
+function autoResize(el){ el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 120) + 'px'; }
+window.addEventListener('resize', scrollToBottom);
+window.addEventListener('load', () => { renderMathIn($('chat')); scrollToBottom(); });   // KaTeX usa defer: re-renderiza o histórico
+
+/* =================================================
+   PWA
+   ================================================= */
+let deferredPrompt = null;
+function initInstallButton(){
+  const btn = $('installBtn');
+  if('serviceWorker' in navigator){ navigator.serviceWorker.register('./sw.js').catch(err => console.warn('[PWA] SW:', err)); }
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  if(standalone) return;
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if(isIOS) btn.classList.remove('is-hidden');
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; btn.classList.remove('is-hidden'); });
+  addEventListener('appinstalled', () => { btn.classList.add('is-hidden'); deferredPrompt = null; showToast('App instalado!'); });
+}
+function installApp(){
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if(deferredPrompt){ deferredPrompt.prompt(); deferredPrompt.userChoice.then(() => { deferredPrompt = null; }); }
+  else if(isIOS){ $('iosModal').classList.remove('is-hidden'); }
+  else showToast('Abra no celular para instalar como app');
+}
+function closeIOSModal(){ $('iosModal').classList.add('is-hidden'); }
+$('iosModal').addEventListener('click', e => { if(e.target === e.currentTarget) closeIOSModal(); });
+
+try{ init(); }catch(e){ console.error(e); }
+</script>
+</body>
+</html>
