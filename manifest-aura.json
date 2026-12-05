@@ -2,7 +2,7 @@
   "name": "AURA – Mente Artificial",
   "short_name": "AURA",
   "description": "AURA, uma Mente Artificial (MA) em diálogo.",
-  "start_url": "./aura.html",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
