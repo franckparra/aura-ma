@@ -338,11 +338,19 @@ const LAYERS = [
 function stripDeco(s){
   return s.replace(/^[\s#>*_`\-–—\[<(]+/,'').replace(/^\d+\s*[.):\-–—]\s*/,'').replace(/^camada\s+(de\s+|da\s+|do\s+)?/i,'');
 }
-function headerOf(line){
+const BARE_HEADER = /^(percep[çc][ãa]o|mem[óo]ria|cogniti\w*|metacogni\w*|emocion\w*|motiva[çc][ãa]o|consci\w*)(\s+e\s+[\wçãõáéíóúâêô]+)?\s*:?$/i;
+function headerOf(line, bare = false){
   const raw = line.trim();
   if(!raw || raw.length > 160) return null;
   const decorated = /^[#>*_`\[<(]/.test(raw) || /^\d+\s*[.)]/.test(raw) || /^camada/i.test(raw);
-  if(!decorated) return null;
+  if(!decorated){
+    /* título solto ("PERCEPÇÃO" sozinho na linha): só aceito dentro de um log delimitado */
+    if(bare && raw.length <= 40 && BARE_HEADER.test(raw)){
+      const L0 = LAYERS.find(l => l.re.test(raw));
+      return L0 ? {layer:L0, rest:''} : null;
+    }
+    return null;
+  }
   const L = LAYERS.find(l => l.re.test(stripDeco(raw)));
   if(!L) return null;
   let rest = '';
@@ -355,7 +363,29 @@ function headerOf(line){
 const isHr = l => /^\s*([-*_=─—]{3,})\s*$/.test(l);
 const isSpeechTag = l => /^\W*(aura|fala(\s+final)?|resposta(\s+final)?|sa[ií]da|mensagem)\W*:?\W*$/i.test(l);
 
+/* Formato principal: [LOG]\n```log\n...camadas...\n```\nfala final */
+function parseFenced(text){
+  const m = text.match(/^\s*(?:[#*_\s]*LOG[#*_:\s]*\n)?\s*```[\w-]*[ \t]*\n([\s\S]*?)\n?```[ \t]*\n?([\s\S]*)$/i);
+  if(!m) return null;
+  const lines = m[1].split('\n');
+  const heads = [];
+  lines.forEach((l,i)=>{ const h = headerOf(l, true); if(h) heads.push({i, ...h}); });
+  if(heads.length < 2) return null;
+  const speech = m[2].trim();
+  if(!speech) return null;
+  const sections = heads.map((h,k)=>{
+    const end = k+1 < heads.length ? heads[k+1].i : lines.length;
+    const body = [h.rest, ...lines.slice(h.i+1, end)];
+    return {layer:h.layer, text: body.filter(l=>!isHr(l)).join('\n').trim()};
+  });
+  const pre = lines.slice(0, heads[0].i).join('\n').trim();
+  if(pre) sections.unshift({layer:null, text:pre});
+  return {sections, speech};
+}
+
 function parseAura(text){
+  const fenced = parseFenced(text);
+  if(fenced) return fenced;
   const lines = text.split('\n');
   const heads = [];
   lines.forEach((l,i)=>{ const h = headerOf(l); if(h) heads.push({i, ...h}); });
